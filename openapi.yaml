@@ -1,0 +1,474 @@
+openapi: 3.0.3
+info:
+  title: Movie API
+  version: 1.0.0
+  description: BED411 кино системийн backend API
+servers:
+- url: http://localhost:3000
+tags:
+- name: Genres
+- name: Directors
+- name: Movies
+- name: Reviews
+components:
+  parameters:
+    Page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Хуудасны дугаар
+    Limit:
+      in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+      description: Нэг хуудсанд харуулах өгөгдлийн тоо
+  schemas:
+    Genre:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          example: Action
+        createdAt:
+          type: string
+          format: date-time
+    Director:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          example: Christopher Nolan
+        birthYear:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Movie:
+      type: object
+      required:
+      - title
+      - year
+      - durationMin
+      - genreId
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+          example: Inception
+        year:
+          type: integer
+          example: 2010
+        durationMin:
+          type: integer
+          example: 148
+        description:
+          type: string
+          nullable: true
+        isShowing:
+          type: boolean
+        genreId:
+          type: integer
+        directorId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Review:
+      type: object
+      required:
+      - rating
+      - authorName
+      properties:
+        id:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+        authorName:
+          type: string
+        movieId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        field:
+          type: string
+    ListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+            pages:
+              type: integer
+paths:
+  /genres:
+    get:
+      tags:
+      - Genres
+      summary: Жагсаалт
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+    post:
+      tags:
+      - Genres
+      summary: Шинээр үүсгэх
+      responses:
+        '201':
+          description: Үүсгэлээ
+        '400':
+          description: Буруу хүсэлт
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Genre'
+            example:
+              name: Action
+  /genres/{id}:
+    get:
+      tags:
+      - Genres
+      summary: Нэг өгөгдөл, холбоотой киноны тоо
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+    patch:
+      tags:
+      - Genres
+      summary: Засварлах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Genre'
+            example:
+              name: Action
+    delete:
+      tags:
+      - Genres
+      summary: Устгах
+      responses:
+        '204':
+          description: Амжилттай устгалаа
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+  /directors:
+    get:
+      tags:
+      - Directors
+      summary: Жагсаалт
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+    post:
+      tags:
+      - Directors
+      summary: Шинээр үүсгэх
+      responses:
+        '201':
+          description: Үүсгэлээ
+        '400':
+          description: Буруу хүсэлт
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Director'
+            example:
+              name: Christopher Nolan
+              birthYear: 1970
+  /directors/{id}:
+    get:
+      tags:
+      - Directors
+      summary: Нэг өгөгдөл, холбоотой киноны тоо
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+    patch:
+      tags:
+      - Directors
+      summary: Засварлах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Director'
+            example:
+              name: Christopher Nolan
+              birthYear: 1970
+    delete:
+      tags:
+      - Directors
+      summary: Устгах
+      responses:
+        '204':
+          description: Амжилттай устгалаа
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+  /movies:
+    get:
+      tags:
+      - Movies
+      summary: Хайлт, шүүлтүүр, эрэмбэ, хуудаслалт
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+    post:
+      tags:
+      - Movies
+      summary: Кино үүсгэх
+      responses:
+        '201':
+          description: Үүсгэлээ
+        '400':
+          description: Буруу хүсэлт
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Movie'
+            example:
+              title: Inception
+              year: 2010
+              durationMin: 148
+              genreId: 1
+              directorId: 1
+  /movies/{id}:
+    get:
+      tags:
+      - Movies
+      summary: Киноны дэлгэрэнгүй
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+    patch:
+      tags:
+      - Movies
+      summary: Кино засах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Movie'
+            example:
+              title: Inception
+              year: 2010
+              durationMin: 148
+              genreId: 1
+              directorId: 1
+    delete:
+      tags:
+      - Movies
+      summary: Кино устгах
+      responses:
+        '204':
+          description: Амжилттай устгалаа
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+  /genres/{id}/movies:
+    get:
+      tags:
+      - Movies
+      summary: Төрлөөр кино жагсаах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+  /directors/{id}/movies:
+    get:
+      tags:
+      - Movies
+      summary: Найруулагчаар кино жагсаах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+  /movies/{id}/reviews:
+    get:
+      tags:
+      - Reviews
+      summary: Киноны сэтгэгдэл жагсаах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+    post:
+      tags:
+      - Reviews
+      summary: Сэтгэгдэл нэмэх
+      responses:
+        '201':
+          description: Үүсгэлээ
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+        '409':
+          description: Давхардал эсвэл холбоосын зөрчил
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+            example:
+              rating: 5
+              authorName: Bat
+              comment: Маш сайн кино
+  /reviews/{id}:
+    patch:
+      tags:
+      - Reviews
+      summary: Сэтгэгдэл засах
+      responses:
+        '200':
+          description: Амжилттай
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+            example:
+              rating: 5
+              authorName: Bat
+              comment: Маш сайн кино
+    delete:
+      tags:
+      - Reviews
+      summary: Сэтгэгдэл устгах
+      responses:
+        '204':
+          description: Амжилттай устгалаа
+        '400':
+          description: Буруу хүсэлт
+        '404':
+          description: Олдсонгүй

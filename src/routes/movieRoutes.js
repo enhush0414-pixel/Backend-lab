@@ -1,0 +1,13 @@
+const express = require('express');
+const c = require('../controllers/movieController');
+const r = require('../controllers/reviewController');
+const validate = require('../middleware/validate');
+const router = express.Router();
+router.get('/', c.listMovies);
+router.get('/:id', c.getMovie);
+router.post('/', validate('movies'), c.createMovie);
+router.patch('/:id', validate('movies'), c.updateMovie);
+router.delete('/:id', c.deleteMovie);
+router.get('/:id/reviews', r.listReviews);
+router.post('/:id/reviews', validate('reviews'), r.createReview);
+module.exports = router;

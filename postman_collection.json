@@ -1,0 +1,515 @@
+{
+  "info": {
+    "name": "BED411 Movie API",
+    "description": "Movie API endpoint болон алдааны туршилтууд",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/health"
+      }
+    },
+    {
+      "name": "List genres",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/genres"
+      }
+    },
+    {
+      "name": "Get genre",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/genres/1"
+      }
+    },
+    {
+      "name": "Create genre",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/genres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Mystery\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Duplicate genre 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/genres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Action\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Invalid genre body 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/genres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"   \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update genre",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/genres/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Action & Adventure\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete missing genre 404",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/genres/99999"
+      }
+    },
+    {
+      "name": "Delete genre with movies 409",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/genres/1"
+      }
+    },
+    {
+      "name": "List directors",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/directors"
+      }
+    },
+    {
+      "name": "Get director",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/directors/1"
+      }
+    },
+    {
+      "name": "Create director",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/directors",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Test Director\", \"birthYear\": 1980}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Invalid director 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/directors",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"   \"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update director",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/directors/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Christopher Nolan\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete director",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/directors/6"
+      }
+    },
+    {
+      "name": "List movies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies"
+      }
+    },
+    {
+      "name": "Search and filter movies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies?q=star&genreId=1&minYear=2000&sort=year&order=asc&page=1&limit=10"
+      }
+    },
+    {
+      "name": "Invalid page 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies?page=0"
+      }
+    },
+    {
+      "name": "Invalid limit 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies?limit=100"
+      }
+    },
+    {
+      "name": "Invalid sort 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies?sort=password"
+      }
+    },
+    {
+      "name": "Invalid year range 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies?minYear=2020&maxYear=2000"
+      }
+    },
+    {
+      "name": "Get movie",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies/1"
+      }
+    },
+    {
+      "name": "Get missing movie 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies/99999"
+      }
+    },
+    {
+      "name": "Create movie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Test Movie\", \"year\": 2024, \"durationMin\": 100, \"genreId\": 1, \"directorId\": 1, \"description\": \"Test description\", \"isShowing\": false}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Invalid movie rating-like field 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Bad Movie\", \"year\": 2024, \"durationMin\": -2, \"genreId\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Create movie with missing genre 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Bad FK\", \"year\": 2024, \"durationMin\": 100, \"genreId\": 99999}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update movie",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isShowing\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Genre movies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/genres/1/movies"
+      }
+    },
+    {
+      "name": "Director movies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/directors/1/movies"
+      }
+    },
+    {
+      "name": "Movie reviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/movies/1/reviews?sort=rating&order=desc"
+      }
+    },
+    {
+      "name": "Create review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies/1/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 5, \"authorName\": \"Postman User\", \"comment\": \"Great movie\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Duplicate review 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies/1/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 4, \"authorName\": \"Viewer 1\", \"comment\": \"Duplicate test\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Invalid review 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/movies/1/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 7, \"authorName\": \"Invalid User\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Update review",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/reviews/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"rating\": 4}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delete missing review 404",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/reviews/99999"
+      }
+    },
+    {
+      "name": "Delete review",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/reviews/1"
+      }
+    },
+    {
+      "name": "Delete movie",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/movies/25"
+      }
+    }
+  ]
+}
