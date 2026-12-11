@@ -1,0 +1,15 @@
+{
+  "name": "book-api",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node --watch app.js",
+    "db": "prisma db push",
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6",
+    "dotenv": "^16",
+    "express": "^5"
+  },
+  "devDependencies": { "prisma": "^6" }
+}
