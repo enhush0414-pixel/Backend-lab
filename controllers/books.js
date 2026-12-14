@@ -1,4 +1,5 @@
 const prisma = require("../prisma");
+const { getPaging, buildMeta } = require("../utils/paging");
 
 function toInt(value, name) {
   const number = Number(value);
@@ -50,20 +51,25 @@ function buildOrderBy(query) {
   }
 
   if (!allowed.includes(sort)) {
-    return { createdAt: "desc" };
+    sort = "createdAt";
+    order = "desc";
   }
 
-  return { [sort]: order };
+  return [{ [sort]: order }, { id: "asc" }];
 }
 
 async function getBooks(req, res, next) {
   try {
-    const books = await prisma.book.findMany({
-      where: buildWhere(req.query),
-      orderBy: buildOrderBy(req.query),
-      include: { author: true }
-    });
-    res.json(books);
+    const { page, limit, skip } = getPaging(req.query);
+    const where = buildWhere(req.query);
+    const orderBy = buildOrderBy(req.query);
+
+    const [books, total] = await Promise.all([
+      prisma.book.findMany({ where, orderBy, skip, take: limit, include: { author: true } }),
+      prisma.book.count({ where })
+    ]);
+
+    res.json({ data: books, meta: buildMeta({ page, limit, total }) });
   } catch (error) {
     next(error);
   }
