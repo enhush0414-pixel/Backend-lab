@@ -1,78 +1,68 @@
 const prisma = require("../prisma");
-const { getPaging, buildMeta } = require("../utils/paging");
+const getBooks = async (req, res) => {
+  const { page, limit, sort, order, q, authorId } = req.valid.query;
 
-function toInt(value, name) {
-  const number = Number(value);
-  if (!Number.isInteger(number)) {
-    throw { status: 400, message: `${name} бүхэл тоо байх ёстой` };
-  }
-  return number;
-}
-
-function buildWhere(query) {
   const where = {};
+  if (q) where.title = { contains: q };
+  if (authorId) where.authorId = authorId;
 
-  if (query.authorId) {
-    where.authorId = toInt(query.authorId, "authorId");
-  }
-  if (query.available) {
-    where.isAvailable = query.available === "true";
-  }
-  if (query.q) {
-    where.title = { contains: query.q, mode: "insensitive" };
-  }
-  if (query.author) {
-    where.author = { name: { contains: query.author, mode: "insensitive" } };
-  }
+  const [data, total] = await Promise.all([
+    prisma.book.findMany({
+      where,
+      orderBy: { [sort]: order },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.book.count({ where }),
+  ]);
 
-  const price = {};
-  if (query.minPrice) price.gte = toInt(query.minPrice, "minPrice");
-  if (query.maxPrice) price.lte = toInt(query.maxPrice, "maxPrice");
-  if (Object.keys(price).length > 0) {
-    where.price = price;
-  }
+  res.json({
+    data,
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  });
+};
 
-  if (query.ids) {
-    const ids = query.ids.split(",").map((id) => toInt(id, "ids"));
-    where.id = { in: ids };
-  }
+const getBook = async (req, res) => {
+  const id = req.valid.params.id;
+  const book = await prisma.book.findUnique({ where: { id } });
+  if (!book) return res.status(404).json({ message: "Ном олдсонгүй" });
+  res.json(book);
+};
 
-  return where;
-}
+const createBook = async (req, res) => {
+  const book = await prisma.book.create({
+    data: req.valid.body,
+  });
+  res.status(201).json(book);
+};
 
-function buildOrderBy(query) {
-  const allowed = ["title", "price", "createdAt"];
-  let sort = query.sort || "";
-  let order = query.order === "desc" ? "desc" : "asc";
-
-  if (sort.startsWith("-")) {
-    sort = sort.slice(1);
-    order = "desc";
-  }
-
-  if (!allowed.includes(sort)) {
-    sort = "createdAt";
-    order = "desc";
-  }
-
-  return [{ [sort]: order }, { id: "asc" }];
-}
-
-async function getBooks(req, res, next) {
+const updateBook = async (req, res) => {
+  const id = req.valid.params.id;
   try {
-    const { page, limit, skip } = getPaging(req.query);
-    const where = buildWhere(req.query);
-    const orderBy = buildOrderBy(req.query);
-
-    const [books, total] = await Promise.all([
-      prisma.book.findMany({ where, orderBy, skip, take: limit, include: { author: true } }),
-      prisma.book.count({ where })
-    ]);
-
-    res.json({ data: books, meta: buildMeta({ page, limit, total }) });
-  } catch (error) {
-    next(error);
+    const book = await prisma.book.update({
+      where: { id },
+      data: req.valid.body,
+    });
+    res.json(book);
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Ном олдсонгүй" });
+    }
+    res.status(500).json({ message: "Серверийн алдаа" });
   }
-}
+};
 
-module.exports = { getBooks, buildWhere, buildOrderBy };
+const deleteBook = async (req, res) => {
+  const id = req.valid.params.id;
+  try {
+    await prisma.book.delete({ where: { id } });
+    res.status(204).send();
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Ном олдсонгүй" });
+    }
+    res.status(500).json({ message: "Серверийн алдаа" });
+  }
+};
+
+module.exports = { getBooks, getBook, createBook, updateBook, deleteBook };
